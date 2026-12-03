@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="공기–물 실험의 압력강하를 물 유량별로 비교합니다. 예제 데이터를 사용하거나 직접 실험 CSV를 열 수 있습니다.">
+    <meta name="description" content="공기–물 실험의 압력강하를 질량분율과 겉보기 유속에 따라 비교합니다. 예제 데이터를 사용하거나 직접 실험 CSV를 열 수 있습니다.">
     <meta name="theme-color" content="#f3f6f8">
     <title>공기–물 압력강하 뷰어</title>
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./app.mjs"></script>
+    <link rel="stylesheet" href="./styles.css?v=2">
+    <script type="module" src="./app.mjs?v=2"></script>
   </head>
   <body>
     <header class="topbar">
@@ -22,8 +22,11 @@
 
     <main class="main">
       <section class="intro" aria-labelledby="page-title">
-        <h1 id="page-title">공기–물 압력강하 뷰어</h1>
-        <p>실험 CSV를 열어 공기 질량분율에 따른 압력강하를 물 유량별로 비교하세요.</p>
+        <div>
+          <h1 id="page-title">공기–물 압력강하 뷰어</h1>
+          <p>실험 CSV를 열어 공기 질량분율과 겉보기 유속에 따른 압력강하를 비교하세요.</p>
+        </div>
+        <a class="intro-link" href="#velocity-chart">겉보기 유속 그래프 보기</a>
       </section>
 
       <div class="workspace">
@@ -49,6 +52,7 @@
               <div><dt><code>water_kg_min</code></dt><dd>물 유량 (kg/min)</dd></div>
               <div><dt><code>air_mass_fraction</code></dt><dd>공기 질량분율 (0~1)</dd></div>
               <div><dt><code>pressure_drop_mbar</code></dt><dd>압력강하 (mbar)</dd></div>
+              <div><dt><code>air_density_kg_m3</code></dt><dd>행별 공기 밀도 (kg/m³, 선택)</dd></div>
             </dl>
           </details>
 
@@ -59,59 +63,121 @@
           </fieldset>
         </aside>
 
-        <section class="card chart-card" aria-labelledby="chart-title">
-          <div class="chart-heading">
-            <div>
-              <h2 id="chart-title">공기 질량분율과 압력강하</h2>
-              <p id="chart-description">선택한 물 유량의 실험점을 비교합니다.</p>
-            </div>
-            <p class="chart-count" id="chart-count" role="status"></p>
-          </div>
-
-          <figure class="chart">
-            <div class="chart-frame" id="chart-frame">
-              <canvas id="chart-canvas" role="img" aria-label="공기 질량분율과 압력강하 그래프">
-                아래 데이터 표에서 수치를 확인할 수 있습니다.
-              </canvas>
-              <p class="empty-chart" id="empty-chart" hidden>물 유량을 하나 이상 선택하면<br>그래프를 볼 수 있습니다.</p>
-              <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden>
-                <strong id="tooltip-flow"></strong>
-                <span id="tooltip-fraction"></span>
-                <span id="tooltip-pressure"></span>
+        <div class="plots">
+          <section class="card chart-card" aria-labelledby="chart-title">
+            <div class="chart-heading">
+              <div>
+                <h2 id="chart-title">공기 질량분율과 압력강하</h2>
+                <p id="chart-description">선택한 물 유량의 실험점을 비교합니다.</p>
               </div>
+              <p class="chart-count" id="chart-count" role="status"></p>
             </div>
-            <figcaption>그래프의 점에 커서를 올리거나 터치하면 값을 볼 수 있습니다.</figcaption>
-          </figure>
 
-          <details class="data-table" id="data-table">
-            <summary>데이터 표 보기</summary>
-            <div class="table-content" id="table-content">
-              <table>
-                <caption class="sr-only">선택한 물 유량의 실험점</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">물 유량 <span>(kg/min)</span></th>
-                    <th scope="col">공기 질량분율 <span>(%)</span></th>
-                    <th scope="col">압력강하 <span>(mbar)</span></th>
-                  </tr>
-                </thead>
-                <tbody id="table-body"></tbody>
-              </table>
-              <div class="table-nav" id="table-nav">
-                <button class="button button-outline" id="table-previous" type="button">이전</button>
-                <span id="table-page" role="status"></span>
-                <button class="button button-outline" id="table-next" type="button">다음</button>
+            <figure class="chart">
+              <div class="chart-frame">
+                <canvas id="chart-canvas" role="img" aria-label="공기 질량분율과 압력강하 그래프">
+                  데이터 표에서 수치를 확인할 수 있습니다.
+                </canvas>
+                <p class="empty-chart" id="empty-chart" hidden>물 유량을 하나 이상 선택하면<br>그래프를 볼 수 있습니다.</p>
+                <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden>
+                  <strong></strong>
+                  <span></span>
+                  <span></span>
+                </div>
               </div>
+              <figcaption>그래프의 점에 커서를 올리거나 터치하면 값을 볼 수 있습니다.</figcaption>
+            </figure>
+
+            <details class="data-table" id="data-table">
+              <summary>데이터 표 보기</summary>
+              <div class="table-content" id="table-content">
+                <div class="table-scroll" role="region" aria-label="선택한 유량의 데이터 표" tabindex="0">
+                  <table>
+                    <caption class="sr-only">선택한 물 유량의 실험점과 계산된 겉보기 유속</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">물 유량 <span>(kg/min)</span></th>
+                        <th scope="col">공기 질량분율 <span>(%)</span></th>
+                        <th scope="col">압력강하 <span>(mbar)</span></th>
+                        <th scope="col">공기 겉보기 유속 <span>(m/s)</span></th>
+                        <th scope="col">물 겉보기 유속 <span>(m/s)</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                  </table>
+                </div>
+                <div class="table-nav" id="table-nav">
+                  <button class="button button-outline" id="table-previous" type="button">이전</button>
+                  <span id="table-page" role="status"></span>
+                  <button class="button button-outline" id="table-next" type="button">다음</button>
+                </div>
+              </div>
+              <p id="empty-table" hidden>선택한 물 유량의 데이터가 여기에 표시됩니다.</p>
+            </details>
+          </section>
+
+          <section class="card chart-card velocity-card" id="velocity-chart" aria-labelledby="velocity-title">
+            <div class="chart-heading">
+              <div>
+                <h2 id="velocity-title">겉보기 유속과 압력강하</h2>
+                <p id="velocity-description">공기와 물의 체적유량을 각각 관 단면적으로 나눠 계산합니다.</p>
+              </div>
+              <p class="chart-count" id="velocity-count" role="status"></p>
             </div>
-            <p id="empty-table" hidden>선택한 물 유량의 데이터가 여기에 표시됩니다.</p>
-          </details>
-        </section>
+
+            <div class="velocity-controls">
+              <label>
+                <span>가로축</span>
+                <select id="velocity-axis">
+                  <option value="air">공기 겉보기 유속</option>
+                  <option value="water">물 겉보기 유속</option>
+                  <option value="total">공기·물 겉보기 유속 합계</option>
+                </select>
+              </label>
+              <label>
+                <span>관 내경 <small>(mm)</small></span>
+                <input id="pipe-diameter" type="number" min="0" step="any" inputmode="decimal" value="8" required>
+              </label>
+              <label>
+                <span>기준 공기 밀도 <small>(kg/m³)</small></span>
+                <input id="air-density" type="number" min="0" step="any" inputmode="decimal" value="1.2" required>
+              </label>
+              <label>
+                <span>물 밀도 <small>(kg/m³)</small></span>
+                <input id="water-density" type="number" min="0" step="any" inputmode="decimal" value="998" required>
+              </label>
+            </div>
+            <p class="velocity-hint">CSV에 공기 밀도 값이 있는 행은 해당 값으로 계산합니다.</p>
+            <p class="notice" id="velocity-error" role="status" hidden></p>
+
+            <figure class="chart">
+              <div class="velocity-legend" id="velocity-legend" hidden>
+                <span>물 유량 (kg/min)</span>
+                <ul id="velocity-legend-series"></ul>
+              </div>
+              <div class="chart-frame">
+                <canvas id="velocity-canvas" role="img" aria-label="겉보기 유속과 압력강하 그래프">
+                  데이터 표에서 유속과 압력강하 수치를 확인할 수 있습니다.
+                </canvas>
+                <p class="empty-chart" id="empty-velocity" hidden></p>
+                <div class="chart-tooltip" id="velocity-tooltip" aria-hidden="true" hidden>
+                  <strong></strong>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+              <figcaption>점을 가리키거나 터치하면 공기와 물의 겉보기 유속을 함께 볼 수 있습니다.</figcaption>
+            </figure>
+          </section>
+        </div>
       </div>
 
       <noscript><p class="notice">CSV를 열고 그래프를 그리려면 브라우저에서 JavaScript를 켜야 합니다.</p></noscript>
 
       <footer class="footer">
-        <p>바이브코딩 수업 프로젝트 · ChatGPT로 제작</p>
+        <p>바이브코딩 수업 프로젝트</p>
         <p>예제는 가상 데이터입니다. 사용자가 연 CSV는 브라우저 안에서 처리합니다.</p>
       </footer>
     </main>

@@ -1,14 +1,14 @@
-import { formatFlow, formatMeasurement } from "./data.mjs";
+import { formatMeasurement } from "./data.mjs?v=2";
 
 const plotFont = '"Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif';
 
-export function createChart(canvas, tooltip, tooltipFields) {
+export function createChart(canvas, tooltip, { describePoint, connectPoints = true }) {
   const frame = canvas.parentElement;
   const context = canvas.getContext("2d");
+  const tooltipLines = [...tooltip.children];
   let width = 0;
   let height = 0;
-  let groups = [];
-  let limits = null;
+  let plot = null;
   let markers = [];
 
   function resize() {
@@ -26,12 +26,15 @@ export function createChart(canvas, tooltip, tooltipFields) {
   function draw() {
     tooltip.hidden = true;
     markers = [];
-    if (!context || !limits || !width || !height) return;
+    if (!context || !width || !height) return;
 
     const ctx = context;
+    ctx.clearRect(0, 0, width, height);
+    if (!plot) return;
+
+    const { groups, limits, xLabel, getX } = plot;
     const xAxis = makeAxis(0, limits.xMax, width < 480 ? 4 : 7);
     const yAxis = makeAxis(limits.yMin, limits.yMax, height < 340 ? 5 : 7);
-    ctx.clearRect(0, 0, width, height);
     ctx.font = "12px " + plotFont;
 
     const labelWidth = Math.max(...yAxis.ticks.map(tick => ctx.measureText(formatMeasurement(tick)).width));
@@ -43,7 +46,7 @@ export function createChart(canvas, tooltip, tooltipFields) {
     const toY = value => bottom - scale(value, yAxis) * (bottom - top);
 
     drawGrid(ctx, xAxis.ticks, yAxis.ticks, { left, right, top, bottom, toX, toY });
-    drawAxisTitles(ctx, { left, right, top, bottom });
+    drawAxisTitles(ctx, { left, right, top, bottom }, xLabel);
 
     ctx.save();
     ctx.beginPath();
@@ -52,21 +55,23 @@ export function createChart(canvas, tooltip, tooltipFields) {
 
     for (const group of groups) {
       const positions = group.points.map(point => ({
-        x: toX(point.fraction * 100),
+        x: toX(getX(point)),
         y: toY(point.pressure),
         point,
       }));
 
-      ctx.strokeStyle = group.color;
-      ctx.lineWidth = 2;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      for (let index = 0; index < positions.length; index++) {
-        const { x, y } = positions[index];
-        if (index === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      if (connectPoints) {
+        ctx.strokeStyle = group.color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let index = 0; index < positions.length; index++) {
+          const { x, y } = positions[index];
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
 
       const radius = positions.length > 120 ? 2.5 : 4.3;
       for (const position of positions) {
@@ -95,9 +100,10 @@ export function createChart(canvas, tooltip, tooltipFields) {
     tooltip.hidden = nearest === null;
     if (!nearest) return;
 
-    tooltipFields.flow.textContent = "물 유량 " + formatFlow(nearest.point.flow) + " kg/min";
-    tooltipFields.fraction.textContent = "공기 질량분율 " + formatMeasurement(nearest.point.fraction * 100) + "%";
-    tooltipFields.pressure.textContent = "압력강하 " + formatMeasurement(nearest.point.pressure) + " mbar";
+    const details = describePoint(nearest.point);
+    tooltipLines.forEach((line, index) => {
+      line.textContent = details[index];
+    });
 
     const tooltipWidth = tooltip.offsetWidth;
     const tooltipHeight = tooltip.offsetHeight;
@@ -117,9 +123,8 @@ export function createChart(canvas, tooltip, tooltipFields) {
   resize();
 
   return {
-    update(visibleGroups, axisLimits) {
-      groups = visibleGroups;
-      limits = axisLimits;
+    update(nextPlot) {
+      plot = nextPlot;
       draw();
     },
   };
@@ -186,12 +191,12 @@ function drawGrid(ctx, xTicks, yTicks, { left, right, top, bottom, toX, toY }) {
   ctx.stroke();
 }
 
-function drawAxisTitles(ctx, { left, right, top, bottom }) {
+function drawAxisTitles(ctx, { left, right, top, bottom }, xLabel) {
   ctx.fillStyle = "#243e4d";
   ctx.font = "600 13px " + plotFont;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("공기 질량분율 x (%)", (left + right) / 2, bottom + 39);
+  ctx.fillText(xLabel, (left + right) / 2, bottom + 39);
   ctx.save();
   ctx.translate(11, (top + bottom) / 2);
   ctx.rotate(-Math.PI / 2);

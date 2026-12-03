@@ -3,6 +3,7 @@ const expectedColumns = [
   { name: "air_mass_fraction", label: "공기 질량분율" },
   { name: "pressure_drop_mbar", label: "압력강하" },
 ];
+const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 const seriesColors = [
   "#087b71", "#2f5fba", "#b85b29", "#864aa2", "#9d3e58", "#4f6c26", "#385863",
@@ -43,6 +44,7 @@ export function parseExperimentCsv(csv) {
   }
 
   const columnNames = header.cells.map(value => value.toLowerCase());
+  const airDensityIndex = columnNames.indexOf("air_density_kg_m3");
   const indices = expectedColumns.map(({ name }) => {
     const index = columnNames.indexOf(name);
     if (index === -1) {
@@ -61,7 +63,6 @@ export function parseExperimentCsv(csv) {
 
     const [flow, fraction, pressure] = indices.map((index, field) => {
       const value = cells[index];
-      const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
       if (!decimal.test(value) || !Number.isFinite(Number(value))) {
         throw new Error("CSV " + line + "행의 " + expectedColumns[field].label + "에 숫자를 입력해 주세요.");
       }
@@ -74,7 +75,12 @@ export function parseExperimentCsv(csv) {
     if (fraction < 0 || fraction > 1) {
       throw new Error("CSV " + line + "행의 공기 질량분율은 0~1 사이로 입력해 주세요. 예를 들어 5%는 0.05입니다.");
     }
-    return { flow, fraction, pressure };
+    const point = { flow, fraction, pressure };
+    const airDensity = cells[airDensityIndex];
+    if (airDensity) {
+      point.airDensity = decimal.test(airDensity) ? Number(airDensity) : NaN;
+    }
+    return point;
   });
 }
 
@@ -159,16 +165,37 @@ export function groupByWaterFlow(points) {
     }));
 }
 
-export function axisLimits(points) {
+export function axisLimits(points, getX = point => point.fraction * 100) {
   let xMax = 0;
   let yMin = 0;
   let yMax = 0;
   for (const point of points) {
-    xMax = Math.max(xMax, point.fraction * 100);
+    xMax = Math.max(xMax, getX(point));
     yMin = Math.min(yMin, point.pressure);
     yMax = Math.max(yMax, point.pressure);
   }
   return { xMax: xMax || 1, yMin, yMax: yMin === yMax ? 1 : yMax };
+}
+
+export function superficialVelocities(point, { area, airDensity, waterDensity }) {
+  const waterMassFlow = point.flow / 60;
+  const water = finiteVelocity(waterMassFlow / waterDensity / area);
+  const density = point.airDensity ?? airDensity;
+  let air = null;
+
+  if (point.fraction === 0) {
+    air = 0;
+  } else if (point.fraction < 1 && point.flow > 0 && Number.isFinite(density) && density > 0) {
+    const airMassFlow = waterMassFlow * point.fraction / (1 - point.fraction);
+    air = finiteVelocity(airMassFlow / density / area);
+  }
+
+  const total = air === null || water === null ? null : finiteVelocity(air + water);
+  return { air, water, total };
+}
+
+function finiteVelocity(value) {
+  return Number.isFinite(value) ? value : null;
 }
 
 export function formatFlow(value) {
