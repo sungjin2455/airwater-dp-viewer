@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="공기–물 실험의 압력강하를 물 유량별로 비교합니다. 예제 데이터를 사용하거나 직접 실험 CSV를 열 수 있습니다.">
+    <meta name="theme-color" content="#f3f6f8">
+    <title>공기–물 압력강하 뷰어</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-content">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          공기–물 이상유동
+        </div>
+        <button class="button button-outline template-button" id="download-template" type="button">예제 CSV 받기</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">공기–물 압력강하 뷰어</h1>
+        <p>실험 CSV를 열어 공기 질량분율에 따른 압력강하를 물 유량별로 비교하세요.</p>
+      </section>
+
+      <div class="workspace">
+        <aside class="card data-card" aria-labelledby="data-title">
+          <h2 id="data-title">데이터</h2>
+          <div class="data-source" id="data-source">
+            <span class="source-caption">현재 데이터</span>
+            <strong id="source-name">예제 데이터</strong>
+            <span id="source-description">기능 시연용 가상 데이터</span>
+          </div>
+
+          <div class="data-actions">
+            <button class="button button-primary" id="open-file" type="button">CSV 파일 열기</button>
+            <input id="file-input" type="file" accept=".csv,text/csv" hidden>
+            <button class="button button-outline" id="load-example" type="button">예제 데이터 불러오기</button>
+          </div>
+          <p class="notice" id="file-error" role="alert" hidden></p>
+
+          <details class="format-help">
+            <summary>CSV 형식</summary>
+            <p>UTF-8 CSV의 첫 줄에 아래 열 이름을 넣으세요. 소수점은 마침표를 사용합니다.</p>
+            <dl>
+              <div><dt><code>water_kg_min</code></dt><dd>물 유량 (kg/min)</dd></div>
+              <div><dt><code>air_mass_fraction</code></dt><dd>공기 질량분율 (0~1)</dd></div>
+              <div><dt><code>pressure_drop_mbar</code></dt><dd>압력강하 (mbar)</dd></div>
+            </dl>
+          </details>
+
+          <fieldset class="flow-fieldset">
+            <legend>물 유량 <span>(kg/min)</span></legend>
+            <div class="flow-options" id="flow-options"></div>
+            <button class="button button-text" id="toggle-flows" type="button">전체 해제</button>
+          </fieldset>
+        </aside>
+
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <div class="chart-heading">
+            <div>
+              <h2 id="chart-title">공기 질량분율과 압력강하</h2>
+              <p id="chart-description">선택한 물 유량의 실험점을 비교합니다.</p>
+            </div>
+            <p class="chart-count" id="chart-count" role="status"></p>
+          </div>
+
+          <figure class="chart">
+            <div class="chart-frame" id="chart-frame">
+              <canvas id="chart-canvas" role="img" aria-label="공기 질량분율과 압력강하 그래프">
+                아래 데이터 표에서 수치를 확인할 수 있습니다.
+              </canvas>
+              <p class="empty-chart" id="empty-chart" hidden>물 유량을 하나 이상 선택하면<br>그래프를 볼 수 있습니다.</p>
+              <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden>
+                <strong id="tooltip-flow"></strong>
+                <span id="tooltip-fraction"></span>
+                <span id="tooltip-pressure"></span>
+              </div>
+            </div>
+            <figcaption>그래프의 점에 커서를 올리거나 터치하면 값을 볼 수 있습니다.</figcaption>
+          </figure>
+
+          <details class="data-table" id="data-table">
+            <summary>데이터 표 보기</summary>
+            <div class="table-content" id="table-content">
+              <table>
+                <caption class="sr-only">선택한 물 유량의 실험점</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">물 유량 <span>(kg/min)</span></th>
+                    <th scope="col">공기 질량분율 <span>(%)</span></th>
+                    <th scope="col">압력강하 <span>(mbar)</span></th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+              <div class="table-nav" id="table-nav">
+                <button class="button button-outline" id="table-previous" type="button">이전</button>
+                <span id="table-page" role="status"></span>
+                <button class="button button-outline" id="table-next" type="button">다음</button>
+              </div>
+            </div>
+            <p id="empty-table" hidden>선택한 물 유량의 데이터가 여기에 표시됩니다.</p>
+          </details>
+        </section>
+      </div>
+
+      <noscript><p class="notice">CSV를 열고 그래프를 그리려면 브라우저에서 JavaScript를 켜야 합니다.</p></noscript>
+
+      <footer class="footer">
+        <p>바이브코딩 수업 프로젝트 · ChatGPT로 제작</p>
+        <p>예제는 가상 데이터입니다. 사용자가 연 CSV는 브라우저 안에서 처리합니다.</p>
+      </footer>
+    </main>
+  </body>
+</html>
