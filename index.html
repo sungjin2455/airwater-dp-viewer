@@ -1,12 +1,31 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="공기–물 실험의 압력강하를 질량분율과 겉보기 유속에 따라 비교합니다. 예제 데이터를 사용하거나 직접 실험 CSV를 열 수 있습니다.">
+    <meta name="author" content="김성진">
     <meta name="theme-color" content="#f3f6f8">
     <title>공기–물 압력강하 뷰어</title>
-    <link rel="stylesheet" href="./styles.css?v=2">
+    <link rel="canonical" href="https://sungjin2455.github.io/airwater-dp-viewer/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:title" content="공기–물 압력강하 뷰어">
+    <meta property="og:description" content="실험 CSV로 공기 질량분율과 겉보기 유속에 따른 압력강하를 물 유량별로 비교합니다.">
+    <meta property="og:url" content="https://sungjin2455.github.io/airwater-dp-viewer/">
+    <meta property="og:image" content="https://sungjin2455.github.io/airwater-dp-viewer/share-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="공기–물 압력강하 뷰어와 공기 겉보기 유속에 따른 압력강하 예제 그래프">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="공기–물 압력강하 뷰어">
+    <meta name="twitter:description" content="실험 CSV로 공기 질량분율과 겉보기 유속에 따른 압력강하를 물 유량별로 비교합니다.">
+    <meta name="twitter:image" content="https://sungjin2455.github.io/airwater-dp-viewer/share-preview.png">
+    <meta name="twitter:image:alt" content="공기 겉보기 유속에 따른 압력강하 예제 그래프">
+    <link rel="stylesheet" href="./styles.css?v=3">
     <script type="module" src="./app.mjs?v=2"></script>
   </head>
   <body>
@@ -177,7 +196,13 @@
       <noscript><p class="notice">CSV를 열고 그래프를 그리려면 브라우저에서 JavaScript를 켜야 합니다.</p></noscript>
 
       <footer class="footer">
-        <p>바이브코딩 수업 프로젝트</p>
+        <div>
+          <p class="footer-credit">
+            <span>만든 사람 <strong>김성진</strong></span>
+            <a href="https://github.com/sungjin2455/airwater-dp-viewer/issues">문의하기 (GitHub)</a>
+          </p>
+          <p>바이브코딩 수업 프로젝트</p>
+        </div>
         <p>예제는 가상 데이터입니다. 사용자가 연 CSV는 브라우저 안에서 처리합니다.</p>
       </footer>
     </main>

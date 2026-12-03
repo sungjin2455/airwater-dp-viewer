@@ -301,6 +301,16 @@ figcaption { margin-top: 4px; color: var(--muted); font-size: .8125rem; }
   color: var(--muted);
   font-size: .8125rem;
 }
+.footer-credit {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-size: .875rem;
+}
+.footer-credit a { color: var(--teal-dark); font-weight: 680; text-underline-offset: 3px; }
 .sr-only {
   position: absolute;
   width: 1px;
