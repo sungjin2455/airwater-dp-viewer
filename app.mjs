@@ -92,6 +92,7 @@ ui.fileInput.addEventListener("change", async () => {
   }
 });
 
+get("show-example").addEventListener("click", loadExample);
 get("load-example").addEventListener("click", loadExample);
 get("download-template").addEventListener("click", () => {
   const link = document.createElement("a");

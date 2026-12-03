@@ -26,8 +26,8 @@
     <meta name="twitter:image" content="https://sungjin2455.github.io/airwater-dp-viewer/share-preview.png">
     <meta name="twitter:image:alt" content="공기 겉보기 유속에 따른 압력강하 예제 그래프">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
-    <link rel="stylesheet" href="./styles.css?v=3">
-    <script type="module" src="./app.mjs?v=2"></script>
+    <link rel="stylesheet" href="./styles.css?v=4">
+    <script type="module" src="./app.mjs?v=3"></script>
   </head>
   <body>
     <header class="topbar">
@@ -36,7 +36,6 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           공기–물 이상유동
         </div>
-        <button class="button button-outline template-button" id="download-template" type="button">예제 CSV 받기</button>
       </div>
     </header>
 
@@ -46,7 +45,7 @@
           <h1 id="page-title">공기–물 압력강하 뷰어</h1>
           <p>공기–물 이상유동 실험을 하는 연구자가 물 유량별 압력강하를 비교하는 도구입니다. 실험 CSV를 열면 공기 질량분율과 겉보기 유속에 따른 그래프를 볼 수 있습니다.</p>
         </div>
-        <a class="intro-link" href="#velocity-chart">겉보기 유속 그래프 보기</a>
+        <a class="intro-link" id="show-example" href="#mass-fraction-chart">예제로 그래프 보기</a>
       </section>
 
       <div class="workspace">
@@ -59,9 +58,9 @@
           </div>
 
           <div class="data-actions">
-            <button class="button button-primary" id="open-file" type="button">CSV 파일 열기</button>
+            <button class="button button-outline" id="open-file" type="button">CSV 파일 열기</button>
             <input id="file-input" type="file" accept=".csv,text/csv" hidden>
-            <button class="button button-outline" id="load-example" type="button">예제 데이터 불러오기</button>
+            <button class="button button-text" id="load-example" type="button">예제 데이터 불러오기</button>
           </div>
           <p class="notice" id="file-error" role="alert" hidden></p>
 
@@ -74,6 +73,7 @@
               <div><dt><code>pressure_drop_mbar</code></dt><dd>압력강하 (mbar)</dd></div>
               <div><dt><code>air_density_kg_m3</code></dt><dd>행별 공기 밀도 (kg/m³, 선택)</dd></div>
             </dl>
+            <button class="button button-outline" id="download-template" type="button">예제 CSV 받기</button>
           </details>
 
           <fieldset class="flow-fieldset">
@@ -84,7 +84,7 @@
         </aside>
 
         <div class="plots">
-          <section class="card chart-card" aria-labelledby="chart-title">
+          <section class="card chart-card" id="mass-fraction-chart" aria-labelledby="chart-title" tabindex="-1">
             <div class="chart-heading">
               <div>
                 <h2 id="chart-title">공기 질량분율과 압력강하</h2>
@@ -105,7 +105,10 @@
                   <span></span>
                 </div>
               </div>
-              <figcaption>그래프의 점에 커서를 올리거나 터치하면 값을 볼 수 있습니다.</figcaption>
+              <figcaption class="chart-caption">
+                <span>그래프의 점에 커서를 올리거나 터치하면 값을 볼 수 있습니다.</span>
+                <a href="#velocity-chart">겉보기 유속 그래프 보기</a>
+              </figcaption>
             </figure>
 
             <details class="data-table" id="data-table">
@@ -167,7 +170,7 @@
                 <input id="water-density" type="number" min="0" step="any" inputmode="decimal" value="998" required>
               </label>
             </div>
-            <p class="velocity-hint">CSV에 공기 밀도 값이 있는 행은 해당 값으로 계산합니다.</p>
+            <p class="velocity-hint">같은 유량에서도 관 내경과 밀도에 따라 겉보기 유속이 달라집니다. CSV에 공기 밀도 값이 있는 행은 해당 값을 적용합니다.</p>
             <p class="notice" id="velocity-error" role="status" hidden></p>
 
             <figure class="chart">

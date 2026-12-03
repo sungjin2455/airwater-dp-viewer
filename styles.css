@@ -78,17 +78,17 @@ button:disabled { cursor: default; opacity: .55; }
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
-  padding: 8px 13px;
-  color: #fff;
-  background: #ffffff12;
-  border: 1px solid #ffffff59;
+  min-height: 46px;
+  padding: 8px 17px;
+  color: #102c3b;
+  background: #b4f0df;
+  border: 1px solid #b4f0df;
   border-radius: 8px;
-  font-size: .875rem;
-  font-weight: 720;
+  font-size: .95rem;
+  font-weight: 760;
   text-decoration: none;
 }
-.intro-link:hover { background: #ffffff26; }
+.intro-link:hover { background: #ddfaf2; border-color: #ddfaf2; }
 .intro-link:focus-visible { outline-color: #9cf0df; }
 
 .workspace {
@@ -164,6 +164,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 720; }
 .format-help dl { display: grid; gap: 7px; margin: 9px 0 3px; }
 .format-help code { font-size: .8125rem; overflow-wrap: anywhere; }
 .format-help dd { margin: 0; }
+.format-help .button { min-height: 36px; margin-top: 10px; }
 
 .flow-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .flow-fieldset legend { width: 100%; padding: 14px 0 8px; border-top: 1px solid var(--line); font-weight: 730; font-size: .94rem; }
@@ -239,6 +240,9 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 720; }
 }
 .chart-tooltip span { color: #e1eef0; }
 figcaption { margin-top: 4px; color: var(--muted); font-size: .8125rem; }
+#mass-fraction-chart { scroll-margin-top: 16px; }
+.chart-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; }
+.chart-caption a { color: var(--teal-dark); font-weight: 680; text-underline-offset: 3px; }
 .data-table { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
 .table-scroll { margin-top: 10px; overflow-x: auto; }
 .data-table table { min-width: 490px; width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
