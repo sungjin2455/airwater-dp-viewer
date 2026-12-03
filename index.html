@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="공기–물 실험의 압력강하를 질량분율과 겉보기 유속에 따라 비교합니다. 예제 데이터를 사용하거나 직접 실험 CSV를 열 수 있습니다.">
+    <meta name="description" content="공기–물 이상유동을 실험하는 연구자가 실험 CSV로 물 유량별 압력강하를 비교하는 도구입니다.">
     <meta name="author" content="김성진">
     <meta name="theme-color" content="#f3f6f8">
     <title>공기–물 압력강하 뷰어</title>
@@ -13,7 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:title" content="공기–물 압력강하 뷰어">
-    <meta property="og:description" content="실험 CSV로 공기 질량분율과 겉보기 유속에 따른 압력강하를 물 유량별로 비교합니다.">
+    <meta property="og:description" content="공기–물 이상유동을 실험하는 연구자가 실험 CSV로 물 유량별 압력강하를 비교하는 도구입니다.">
     <meta property="og:url" content="https://sungjin2455.github.io/airwater-dp-viewer/">
     <meta property="og:image" content="https://sungjin2455.github.io/airwater-dp-viewer/share-preview.png">
     <meta property="og:image:type" content="image/png">
@@ -22,9 +22,10 @@
     <meta property="og:image:alt" content="공기–물 압력강하 뷰어와 공기 겉보기 유속에 따른 압력강하 예제 그래프">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="공기–물 압력강하 뷰어">
-    <meta name="twitter:description" content="실험 CSV로 공기 질량분율과 겉보기 유속에 따른 압력강하를 물 유량별로 비교합니다.">
+    <meta name="twitter:description" content="공기–물 이상유동을 실험하는 연구자가 실험 CSV로 물 유량별 압력강하를 비교하는 도구입니다.">
     <meta name="twitter:image" content="https://sungjin2455.github.io/airwater-dp-viewer/share-preview.png">
     <meta name="twitter:image:alt" content="공기 겉보기 유속에 따른 압력강하 예제 그래프">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
     <link rel="stylesheet" href="./styles.css?v=3">
     <script type="module" src="./app.mjs?v=2"></script>
   </head>
@@ -43,7 +44,7 @@
       <section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">공기–물 압력강하 뷰어</h1>
-          <p>실험 CSV를 열어 공기 질량분율과 겉보기 유속에 따른 압력강하를 비교하세요.</p>
+          <p>공기–물 이상유동 실험을 하는 연구자가 물 유량별 압력강하를 비교하는 도구입니다. 실험 CSV를 열면 공기 질량분율과 겉보기 유속에 따른 그래프를 볼 수 있습니다.</p>
         </div>
         <a class="intro-link" href="#velocity-chart">겉보기 유속 그래프 보기</a>
       </section>
